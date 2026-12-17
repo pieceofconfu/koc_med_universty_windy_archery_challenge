@@ -1,74 +1,74 @@
 # Windy Archery Challenge
 
-**Windy Archery Challenge**, **UNIV199 – Introduction to Programming with Python** dersi **Homework #5 (Subject: Functions)** kapsamında Python ile geliştirilmiş, metin tabanlı (terminal) bir okçuluk oyunudur. Oyuncu, her atışta rastgele rüzgâr sapmasının etkili olduğu bir hedef tahtasında bilgisayara karşı en yüksek puanı toplamaya çalışır.
+**Windy Archery Challenge** is a terminal-based Python archery game built for **UNIV199 – Introduction to Programming with Python (Homework #5: Functions)**. The player competes against the computer on a coordinate target board where every shot is perturbed by randomized two-axis wind deviation.
 
 ---
 
-## Oyun Kuralları ve Mekanikler
+## Rules & Mechanics
 
-- **Tur ve Atış Sayısı:** Oyun `1` tur (`NUM_ROUNDS = 1`) ve her taraf için `2` atıştan (`SHOTS_PER_ROUND = 2`) oluşur.
-- **Hedef Tahtası:** X ve Y koordinatları `[-10, 10]` aralığındadır (`MAX_COORD = 10`).
-- **Girdi Doğrulama:** Kullanıcı `[-10, 10]` aralığı dışında bir koordinat girerse bir uyarı alır ve bir kez daha deneme hakkı tanınır. İkinci denemede de aralık dışında bir değer girilirse koordinat otomatik olarak `-10` veya `10` sınırına sabitlenir.
-- **Rüzgâr Sapması:** Her atışta X ve Y eksenleri için ayrı ayrı `[-3, +3]` aralığında rastgele bir rüzgâr sapması (`wind_deviation = 3`) uygulanır. Bilgisayar da kendi rastgele nişan koordinatına aynı turdaki rüzgâr sapmasını ekler.
-- **Puanlama (Manhattan Mesafesi):** İsabet noktası tahta sınırları içindeyse merkezden `(0, 0)` uzaklık `|x| + |y|` olarak hesaplanır:
+- **Rounds & Shots:** `1` round (`NUM_ROUNDS = 1`) with `2` shots per side (`SHOTS_PER_ROUND = 2`).
+- **Target Board:** Valid X and Y coordinates span `[-10, 10]` (`MAX_COORD = 10`).
+- **Input Validation:** Entering a coordinate outside `[-10, 10]` triggers a warning and grants one retry. If the second attempt is still out of bounds, the coordinate is clamped to `-10` or `10`.
+- **Wind Deviation:** Each shot applies independent random X and Y wind offsets in `[-3, +3]` (`wind_deviation = 3`). The computer aims randomly and is subject to the same round's wind shift.
+- **Scoring (Manhattan Distance):** For hits inside the board, distance from center `(0, 0)` is computed as `|x| + |y|`:
 
-| Bölge | Koşul | Puan |
+| Zone | Condition | Points |
 | :--- | :--- | :---: |
-| **Bullseye (Tam İsabet)** | Mesafe `= 0` | **25** |
-| **İç Halka (Inner Ring)** | Mesafe `≤ 5` | **10** |
-| **Dış Halka (Outer Ring)** | Mesafe `≤ 10` | **5** |
-| **Iskalama / Tahta Dışı** | Mesafe `> 10` veya `|x| > 10` / `|y| > 10` | **0** |
+| **Bullseye** | Distance `= 0` | **25** |
+| **Inner Ring** | Distance `≤ 5` | **10** |
+| **Outer Ring** | Distance `≤ 10` | **5** |
+| **Miss / Off Board** | Distance `> 10` or `|x| > 10` / `|y| > 10` | **0** |
 
 ---
 
-## Depo Yapısı
+## Repository Structure
 
-| Dosya | Açıklama |
+| File | Description |
 | :--- | :--- |
-| `Windy Archery Challenge.py` | Oyunun tüm fonksiyonlarını ve ana akışını içeren Python 3 kaynak kodu. |
-| `Hw05 Functions - Windy Archery Challenge.pdf` | Ödev yönergesi, fonksiyon gereksinimleri ve örnek terminal çıktıları. |
-| `README.md` | Proje açıklama dokümanı. |
+| `Windy Archery Challenge.py` | Python 3 source code implementing input validation, scoring, and the main match loop. |
+| `Hw05 Functions - Windy Archery Challenge.pdf` | Assignment specification, function signatures, and sample terminal output. |
+| `README.md` | Project documentation. |
 
 ---
 
-## Kod Mimarisi
+## Code Architecture
 
-`Windy Archery Challenge.py` üç temel fonksiyon üzerine kuruludur:
+`Windy Archery Challenge.py` is structured around three core functions:
 
 1. **`get_aim_input(max_coord)`**
-   - Kullanıcıdan `aim_x` ve `aim_y` tam sayı koordinatlarını alır.
-   - Aralık dışı değerlerde kullanıcıya bir ek hak verir; ihlal sürerse değeri `-max_coord` veya `max_coord` sınırına çeker.
+   - Prompts the user for integer `aim_x` and `aim_y` coordinates.
+   - Allows one retry on out-of-range values before clamping to `[-max_coord, max_coord]`.
 2. **`calculate_score(x, y)`**
-   - Koordinatın `[-10, 10]` hedef tahtası içinde olup olmadığını kontrol eder.
-   - Tahta içindeyse `abs(x) + abs(y)` ile Manhattan mesafesini hesaplayarak puanı yazdırır ve döndürür.
+   - Verifies that `(x, y)` lies within the `[-10, 10]` board bounds.
+   - Computes Manhattan distance `abs(x) + abs(y)`, prints the hit zone, and returns the score.
 3. **`main()`**
-   - Oyuncu (`score_p`) ve bilgisayar (`score_c`) skorlarını başlatır.
-   - `SHOTS_PER_ROUND` boyunca oyuncu ve bilgisayar atışlarını yönetir, rüzgâr sapmalarını uygular, ara toplamları gösterir ve sonunda kazananı (veya beraberliği) ilan eder.
+   - Initializes player (`score_p`) and computer (`score_c`) scores.
+   - Runs `SHOTS_PER_ROUND` alternating turns, applies wind offsets, reports running totals, and declares the final winner (`You win!`, `You Lost!`, or `It's a tie!`).
 
 ---
 
-## Gereksinimler ve Çalıştırma
+## Requirements & Running
 
-Harici bir kütüphane gerekmez; yalnızca standart **Python 3** yeterlidir.
+No third-party packages are required — standard **Python 3** is sufficient.
 
 ```bash
 python "Windy Archery Challenge.py"
 ```
-*(Linux/macOS sistemlerde `python3 "Windy Archery Challenge.py"` kullanabilirsiniz.)*
+*(Use `python3 "Windy Archery Challenge.py"` on Linux/macOS.)*
 
-### Örnek Oynanış Akışı
-1. Program başladığında 1. atış için `Enter Aim X (-10 to 10):` ve `Enter Aim Y (-10 to 10):` değerlerini girin.
-2. Rüzgâr sapması uygulandıktan sonra isabet koordinatı, merkeze olan Manhattan mesafesi ve alınan puan ekrana yazdırılır.
-3. Bilgisayar rastgele nişan alır ve skoru hesaplanır.
-4. 2 atış tamamlandığında final skoru ve sonuç (`You win!`, `You Lost!` veya `It's a tie!`) gösterilir.
+### Sample Flow
+1. Enter `Aim X (-10 to 10)` and `Aim Y (-10 to 10)` for Shot 1.
+2. View the wind-shifted landing coordinates, Manhattan distance, and awarded points.
+3. The computer takes its random shot under wind deviation.
+4. After 2 shots each, final scores and match result are printed.
 
 ---
 
-## Kod İncelemesi ve Bilinen Noktalar
+## Code Review Notes
 
-Mevcut `Windy Archery Challenge.py` sürümünde geliştirilebilecek birkaç küçük nokta bulunmaktadır:
+A few small edge cases identified in the current `Windy Archery Challenge.py` version:
 
-- **Fazladan çıktı satırı (`main`, satır 77 ve 86):** `calculate_score(...)` zaten isabet/tahta dışı mesajını yazdırdığı halde `main()` içinde her atıştan sonra koşulsuz olarak `"Hit at ... is not on the board"` satırı tekrar basılmaktadır (bilgisayar turunda ayrıca `hit_x_comp, hit_y_comp` yerine oyuncunun `hit_x, hit_y` değerleri yazdırılmaktadır).
-- **Y koordinatı uyarı metni (`get_aim_input`, satır 31, 33, 36):** Y değeri aralık dışı girildiğinde tekrar isteme ve ceza mesajlarında `"Aim Y"` yerine `"Aim X"` yazmaktadır.
-- **Kullanılmayan içe aktarma:** `import math` satırı kod içinde kullanılmamaktadır.
-- **Girdi tipi güvenliği:** Tam sayı dışında bir metin girildiğinde `int(input(...))` çağrısı `ValueError` üretebilir.
+- **Duplicate off-board print (`main`, lines 77 & 86):** `main()` unconditionally prints `"Hit at ... is not on the board"` even after `calculate_score(...)` already logged the result (and prints the player's `hit_x, hit_y` on the computer's turn).
+- **Y-axis prompt typo (`get_aim_input`, lines 31, 33, 36):** Out-of-bounds retry messages for `Aim Y` currently display `"Aim X"`.
+- **Unused import:** `import math` is unused.
+- **Non-integer input handling:** Non-numeric input to `int(input(...))` raises an unhandled `ValueError`.
